@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ÔN TẬP CUỐI KỲ I - TIN HỌC 9</title>
     <!-- Favicon cục bộ từ thư mục gốc -->
-    <link rel="icon" type="image/x-icon" href="icon.ico">
-    <link rel="shortcut icon" type="image/x-icon" href="icon.ico">
+    <link id="dynamic-favicon" rel="icon" href="./icon.ico">
+    <link id="dynamic-shortcut-icon" rel="shortcut icon" href="./icon.ico">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
@@ -104,7 +104,7 @@
     <header class="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-xl sticky top-0 z-40 border-b-2 border-violet-400/60">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center space-x-3.5">
-                <div class="bg-gradient-to-br from-violet-300 to-purple-500 p-2.5 rounded-xl shadow-lg shadow-purple-500/30 border border-violet-200/60">
+                <div id="brandLogoContainer" class="bg-gradient-to-br from-violet-300 to-purple-500 p-2.5 rounded-xl shadow-lg shadow-purple-500/30 border border-violet-200/60 flex items-center justify-center">
                     <i data-lucide="cpu" class="w-7 h-7 text-indigo-950 stroke-[2.3]"></i>
                 </div>
                 <div>
@@ -348,9 +348,41 @@
     <script>
         /**
          * ============================================================================
-         * 0. HIỆU ỨNG NHẤP CHUỘT & ÂM THANH CỤC BỘ (click.mp3, finish.mp3, right.mp3, wrong.mp3 tại thư mục gốc)
+         * 0. DÒ TÌM ICON.ICO & ÂM THANH CỤC BỘ (click.mp3, finish.mp3, right.mp3, wrong.mp3)
          * ============================================================================
          */
+        (function loadLocalFavicon() {
+            const iconCandidates = ['./icon.ico', 'icon.ico'];
+            const testImg = new Image();
+            let idx = 0;
+
+            function tryNextIcon() {
+                if (idx >= iconCandidates.length) return;
+                const candidate = iconCandidates[idx++];
+                testImg.onload = function () {
+                    const cacheBusted = candidate + '?v=' + Date.now();
+                    document.querySelectorAll("link[rel*='icon']").forEach(el => el.remove());
+                    const link = document.createElement('link');
+                    link.rel = 'icon';
+                    link.href = cacheBusted;
+                    document.head.appendChild(link);
+
+                    const shortcut = document.createElement('link');
+                    shortcut.rel = 'shortcut icon';
+                    shortcut.href = cacheBusted;
+                    document.head.appendChild(shortcut);
+
+                    const logoBox = document.getElementById('brandLogoContainer');
+                    if (logoBox) {
+                        logoBox.innerHTML = `<img src="${cacheBusted}" alt="Logo" class="w-7 h-7 object-contain">`;
+                    }
+                };
+                testImg.onerror = tryNextIcon;
+                testImg.src = candidate;
+            }
+            tryNextIcon();
+        })();
+
         let soundEnabled = true;
         let audioCtx = null;
 
